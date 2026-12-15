@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indicadores por personal: lógica validada</title>
+<meta name="claude:search" content="Validación de la lógica del reporte de indicadores por personal del Portal de Rendiciones (Entregas a Rendir y Fondo Fijo). Une el maestro de códigos de indicadores con la regla de cálculo de cada uno y la contrasta con el código fuente. Tabla única por indicador, hallazgos con evidencia y decisiones pendientes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#151412,#ece8e2);--mute:light-dark(#5d5850,#a9a297);--line:light-dark(#d3cec6,#3a3530);--acc:#c8371e;--ok:light-dark(#2f6b3a,#7fc28b);--warn:light-dark(#9a5b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 14px;font-weight:700}
+h2{font-size:24px;line-height:1.15;margin:44px 0 12px}
+p{max-width:72ch}
+.lead{font-size:18px;color:var(--mute);margin:0 0 22px}
+.nav{display:flex;gap:18px;flex-wrap:nowrap;padding:10px 0;border-block:1px solid var(--line);margin-bottom:8px;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;white-space:nowrap}.nav a:hover{color:var(--acc)}
+.scroll{overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--panel);padding:16px 18px;border-radius:6px}
+.kpi b{display:block;font-size:34px;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}
+.kpi.r b{color:var(--acc)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:6px;overflow:hidden;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500;background:light-dark(#f4f2ee,#1d1a17)}
+td code,.code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap}
+.t-ok{background:light-dark(#dcefdf,#1f3524);color:var(--ok)}
+.t-obs{background:light-dark(#fbe9cf,#3a2c14);color:var(--warn)}
+.t-err{background:light-dark(#f7d9d3,#40201a);color:var(--acc)}
+.na{color:var(--mute)}
+.finds{display:grid;gap:12px}
+.find{background:var(--panel);border-radius:6px;padding:16px 18px;display:grid;grid-template-columns:44px 1fr;gap:4px 14px}
+.find .n{grid-row:span 3;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.find.o .n{background:var(--warn);color:#fff}
+.find h3{margin:4px 0 2px;font-size:17px}
+.find p{margin:0}
+.ev{font-size:13.5px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;counter-reset:s}
+.step{background:var(--panel);border-radius:6px;padding:14px 16px;font-size:15px}
+.step b{display:block;margin-bottom:4px}
+ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
+.foot{margin-top:40px;font-size:13.5px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body><main>
+<h1>Reporte de indicadores por personal: la lógica coincide, pero 3 indicadores no aparecen cuando deberían</h1>
+<p class="lead">Se unieron el maestro de códigos (E020001–E020009) y la regla de cálculo de cada indicador, y se contrastaron con el código del reporte en ER y FF (respaldo de repositorios del 11-12-2026).</p>
+<nav class="nav scroll"><a href="#tabla">Tabla unificada</a><a href="#armado">Cómo se arma</a><a href="#hallazgos">Hallazgos</a><a href="#decisiones">Decisiones pendientes</a></nav>
+
+<div class="kpis">
+<div class="kpi"><b>9</b><span>códigos en el maestro</span></div>
+<div class="kpi"><b>8 · 5</b><span>indicadores calculados en ER · FF</span></div>
+<div class="kpi"><b>5</b><span>indicadores conformes</span></div>
+<div class="kpi r"><b>3</b><span>hallazgos que ocultan filas</span></div>
+</div>
+
+<h2 id="tabla">Tabla unificada: maestro + regla de cálculo</h2>
+<p>Una fila del reporte por cada indicador cuyas dos fechas existan. Días = bloques completos de 24 h entre ambas fechas, en valor absoluto, salvo E020002 que conserva el signo.</p>
+<div class="scroll"><table class="stack" id="t"><thead><tr><th>Código</th><th>Valor en el maestro</th><th>ER</th><th>FF</th><th>Fecha inicio</th><th>Fecha fin</th><th>Validación</th></tr></thead><tbody></tbody></table></div>
+
+<h2 id="armado">Cómo se arma el reporte</h2>
+<div class="steps">
+<div class="step"><b>1. Consulta base</b>Una fila por solicitud (ER o FF) y su rendición, con las fechas de cada estado tomadas del historial.</div>
+<div class="step"><b>2. Filtros</b>Sociedad, ejercicio y fecha de corte sobre la fecha de creación de la solicitud; fecha de contabilización sobre los comprobantes.</div>
+<div class="step"><b>3. Indicadores</b>Se evalúan los 8 (ER) o 5 (FF) indicadores; se genera una fila por cada uno que tenga sus dos fechas.</div>
+<div class="step"><b>4. Filtro Indicadores</b>Si se eligen indicadores, quedan solo esas filas. Luego se pagina.</div>
+</div>
+
+<h2 id="hallazgos">Hallazgos</h2>
+<div class="finds" id="f"></div>
+
+<h2 id="decisiones">Decisiones pendientes</h2>
+<ol class="q">
+<li>FF: ¿«Rendido - Liquidado» debe medirse hasta la <b>Reposición</b> (E030023), que es el estado en que termina la liquidación final de FF?</li>
+<li>ER con reembolso: ¿«Rendido - Liquidado» y «Pago de solicitud - liquidado» deben contar el estado <b>Reembolso</b> (E030013) como liquidado? ¿Se calcula también E020009 en ER?</li>
+<li>FF: ¿las rendiciones <b>Nuevo fondo</b> (sin solicitud) deben entrar al reporte, tomando caja, responsable y centro de beneficio desde la caja?</li>
+<li>¿«Rendido» debe contarse desde la creación de la rendición (que en ER ocurre al detectarse el pago) o desde el registro del primer comprobante?</li>
+<li>Fecha de pago: ¿se usa la fecha de pago en SAP (la que muestra la columna) o la fecha en que el portal registró el estado Pagada?</li>
+<li>¿La fecha de corte debe aplicarse también a «Pago de solicitud - liquidado»?</li>
+<li>¿Los textos del indicador deben salir del maestro (hoy están fijos en el código y difieren en tildes y espacios)?</li>
+</ol>
+<p class="foot">Fuente: <span class="code">report-indicadores-personal.service.ts</span>, <span class="code">report-indicadores-personal-ff.service.ts</span>, <span class="code">rendicion.service.ts</span>, <span class="code">solicitud-estado-sap.service.ts</span> y <span class="code">utils/constantes.ts</span> del API de Rendiciones. En QAS, la consulta de indicadores FF de la sociedad B100 (ejercicio 2026, corte 15-12-2026) devolvió 0 registros aun con rendiciones en Reposición y Reposición pagada.</p>
+</main>
+<script>
+{
+const OK='<span class="tag t-ok">Conforme</span>',OB='<span class="tag t-obs">Observación</span>',ER='<span class="tag t-err">Hallazgo</span>',Y='Sí',N='<span class="na">—</span>';
+const rows=[
+['E020007','Envio a aprobacion-Aprobado Solicitud',Y,N,'Primer envío a aprobación de la solicitud (E030002)','Última aprobación de la solicitud (E030003)',OK],
+['E020001','Envio a aprobacion-pagada solicitud',Y,N,'Primer envío a aprobación de la solicitud (E030002)','Registro del estado Pagada en el portal (E030005)',OB+' Usa la fecha en que el portal registró Pagada, no la fecha de pago SAP que muestra la columna.'],
+['E020002','Rendido - Plazo de solicitud',Y,N,'Creación de la rendición','Pago (registro E030005) + plazo de la tabla TM022',OB+' Con signo: positivo = días disponibles, negativo = atraso. Sin plazo en TM022 cuenta 0. Ver hallazgo 4.'],
+['E020003','Rendido -Envio a Aprobación',Y,Y,'Creación de la rendición','Primer envío a aprobación de la rendición (E030008)',OK],
+['E020004','Rendido - Aprobado rendición',Y,Y,'Creación de la rendición','Última aprobación de la rendición (E030009)',OK],
+['E020005','Rendido - Recepción',Y,Y,'Creación de la rendición','ER: estado Recibida en contabilidad (E030011). FF: campo fecha de recepción de documentos',OK+' Fuente distinta en ER y FF.'],
+['E020006','Rendido- Liquidado',Y,Y,'Creación de la rendición','Estado Liquidado (E030012), solo si es anterior o igual a la fecha de corte',ER+' En FF nunca aparece; en ER no aparece si hubo reembolso.'],
+['E020008','Pago de solicitud - liquidado',Y,N,'Registro del estado Pagada (E030005)','Estado Liquidado (E030012)',ER+' No aparece en ER con reembolso; no respeta la fecha de corte.'],
+['E020009','Rendido - Reembolso (pago)',N,Y,'Creación de la rendición','Reembolso pagado (E030014), Reposición pagada (E030021) o C000356',OK+' C000356 es un código del portal antiguo.']
+];
+document.querySelector('#t tbody').innerHTML=rows.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i==0?'<code>'+c+'</code>':c)+'</td>').join('')+'</tr>').join('');
+const f=[
+['','FF: «Rendido - Liquidado» (E020006) nunca se genera','La liquidación final de FF deja la rendición en Reposición (E030023), no en Liquidado (E030012). El indicador busca E030012, así que en FF no hay fila de liquidado.','rendicion.service.ts: «FF pasa a Reposición; ER a Liquidado, o a Reembolso…»'],
+['','ER con reembolso pierde E020006 y E020008','Si hubo reembolso, la liquidación final deja la rendición en Reembolso (E030013) y luego Reembolso pagado; nunca pasa por E030012. Los dos indicadores de liquidado no se generan, y E020009 (reembolso) solo se calcula en FF.','rendicion.service.ts: estado REEMBOLSO o LIQUIDADO según haya compensación de reembolso'],
+['','FF: las rendiciones «Nuevo fondo» quedan fuera','El reporte FF parte de la solicitud y une la rendición por su solicitud. Las rendiciones Nuevo fondo no tienen solicitud, por lo que no aparecen. Esto es coherente con los 0 registros obtenidos en QAS.','report-indicadores-personal-ff.service.ts: consulta desde Solicitud con unión rendición.solicitudId; rendicion.factory.ts: «Nuevo fondo… sin Solicitud»'],
+['o','En ER, «Rendido» se cuenta desde la creación automática de la rendición','La rendición ER se crea sola cuando el portal detecta la solicitud pagada (estado Pendiente de rendición). Los indicadores «Rendido - …» miden desde ese momento, no desde que el colaborador registra sus comprobantes; E020002 queda prácticamente igual al plazo.','solicitud-estado-sap.service.ts: crearRendicionesDePagadas'],
+['o','Dos fechas de pago distintas','El cálculo usa la fecha en que el portal registró el estado Pagada; la columna «Fecha pago solicitud» muestra la fecha de pago en SAP. Pueden diferir según la frecuencia de sincronización.','report-indicadores-personal.service.ts: dFechaPagoSolicitudStateDate vs fechaPagoSap'],
+['o','Ajustes menores','Fecha de corte solo se aplica a E020006. Ejercicio y corte filtran por fecha de creación de la solicitud (en FF, la Apertura). Días en bloques de 24 h: 23 horas cuentan 0. Los textos salen fijos del código, no del maestro.','report-indicadores-personal*.service.ts: applyFilters, diffDays, evaluateIndicators']
+];
+document.getElementById('f').innerHTML=f.map((x,i)=>'<div class="find '+x[0]+'"><div class="n">'+(i+1)+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><p class="ev">Evidencia: '+x[3]+'</p></div>').join('');
+}
+</script></body></html>
