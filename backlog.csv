@@ -1,0 +1,55 @@
+﻿Task Name,Description,Tags,Priority
+[Maestro] Actualizar maestro de indicadores TE002,"Ajustar el maestro de indicadores del reporte de indicadores por personal (ER y FF).
+
+- Agregar E020010 «Rendido - Liquidado (Reembolso pendiente)» (solo ER).
+- Agregar E020011 «Rendido - Liquidado (Reposición pendiente)» (solo FF).
+- Renombrar E020005 «Rendido - Recepción» a «Rendido - Recepción Contabilidad».
+- Renombrar E020009 «Rendido - Reembolso (pago)» a «Rendido - Liquidado (Reembolso Pagado)».
+- Dar de baja E020008 «Pago de solicitud - liquidado».
+
+Criterio de aceptación: el filtro Indicadores de ambos reportes muestra los códigos y nombres nuevos y no muestra E020008.","indicadores-personal,maestro",high
+[API ER] E020002 Rendido - Plazo de solicitud: dejar de contar al enviar a aprobación,"Hoy los días se calculan como (fecha de pago + plazo TM022) − fecha de creación de la rendición.
+
+Cambio: el conteo de días de atraso se detiene cuando el colaborador envía la rendición a aprobación (E030008), porque ya rindió.
+
+Criterio de aceptación: una rendición enviada a aprobación muestra los días calculados contra su fecha de envío y el valor no cambia en consultas posteriores.","indicadores-personal,backend",high
+[API ER] Calcular E020009 Rendido - Liquidado (Reembolso Pagado),"Hoy E020009 solo se calcula en FF.
+
+Cambio: calcularlo solo en ER.
+- Fecha inicio: creación de la rendición.
+- Fecha fin: estado Reembolso pagado (E030014).
+
+Criterio de aceptación: una rendición ER con reembolso pagado muestra una fila E020009 con los días entre ambas fechas.","indicadores-personal,backend",high
+[API ER] Nuevo indicador E020010 Rendido - Liquidado (Reembolso pendiente),"Nuevo indicador, solo ER.
+- Fecha inicio: creación de la rendición.
+- Fecha fin: liquidación final con reembolso pendiente (estado E030013 Reembolso).
+
+Criterio de aceptación: una rendición ER liquidada con reembolso muestra una fila E020010; si el reembolso ya se pagó, muestra además E020009.","indicadores-personal,backend",high
+[API ER] Dar de baja E020008 Pago de solicitud - liquidado,"En la lógica del portal Rendido = Pago de solicitud, por lo que E020008 equivale a E020006 «Rendido - Liquidado».
+
+Cambio: dejar de calcular E020008 en el reporte ER.
+
+Criterio de aceptación: el reporte ER no genera filas E020008.","indicadores-personal,backend",normal
+[API FF] Quitar E020009 y agregar E020011 Rendido - Liquidado (Reposición pendiente),"- Dejar de calcular E020009 en FF (pasa a ser solo ER).
+- Nuevo indicador E020011, solo FF. Fecha inicio: creación de la rendición. Fecha fin: liquidación final con reposición pendiente de pago (estado E030023 Reposición).
+
+Criterio de aceptación: una rendición FF liquidada (en Reposición o Reposición pagada) muestra una fila E020011 y ninguna E020009.","indicadores-personal,backend",high
+[API FF] E030013 Reembolso exclusivo de ER,"E030013 Reembolso es un estado exclusivo de ER. En FF el equivalente es E030023 Reposición.
+
+Cambio: quitar E030013 de los estados que el reporte FF usa para la fecha de cierre del fondo.
+
+Criterio de aceptación: el reporte FF no considera E030013 en ningún cálculo.","indicadores-personal,backend",normal
+[Front] Color de días en E020002 Rendido - Plazo de solicitud,"Mostrar los días del indicador E020002 en verde cuando son 0 o positivos y en rojo cuando son negativos.
+
+Criterio de aceptación: en el reporte de indicadores por personal ER, las filas E020002 con días ≥ 0 se ven en verde y las negativas en rojo.","indicadores-personal,frontend",normal
+[Revisión] Textos de indicadores desde el maestro TE002,"Hoy los textos de cada indicador están fijos en el código del API y difieren del maestro (tildes y espacios).
+
+Pendiente de revisar: que el reporte tome los nombres del maestro de indicadores TE002, para que los cambios de nombre no requieran desarrollo.
+
+Criterio de aceptación: definir si se implementa; si se implementa, el reporte muestra los nombres tal como están en TE002.","indicadores-personal,análisis",normal
+[Funcional] Definiciones pendientes del reporte de indicadores,"Puntos por confirmar antes de cerrar el desarrollo:
+1. E020002: mientras la rendición no se envíe a aprobación, ¿contra qué fecha se cuentan los días (fecha de corte o fecha de consulta)?
+2. FF queda sin indicador de reposición pagada (E030021) al pasar E020009 a ER. ¿Se crea uno para FF?
+3. E020006 Rendido - Liquidado nunca aplica en FF (la rendición FF no pasa por E030012). ¿Se retira de FF?
+4. E030014 Reembolso pagado: ¿también queda exclusivo de ER? Hoy el reporte FF lo usa para la fecha de cierre del fondo.
+5. Rendiciones FF creadas con el botón «Nuevo fondo» (sin solicitud): hoy no aparecen en el reporte FF. Confirmar si es correcto.","indicadores-personal,análisis",normal

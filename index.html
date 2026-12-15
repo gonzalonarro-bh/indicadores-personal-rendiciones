@@ -57,13 +57,17 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 .bar button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:var(--acc);color:#fff;cursor:pointer}
 .bar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #modo{font-size:14px;color:var(--mute)}
+.bk-d{margin-top:6px;font-size:14px;color:var(--mute)}.bk-d summary{cursor:pointer;min-height:32px}.bk-d pre{white-space:pre-wrap;font:14px/1.5 inherit;font-family:inherit;margin:6px 0 0;color:var(--ink)}
+.cb{display:flex;flex-direction:column;gap:6px}.cb button,.bar button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border-radius:6px;cursor:pointer}
+.cb button{border:1px solid var(--line);background:var(--panel);color:var(--ink);white-space:nowrap}.cb button:hover{border-color:var(--acc)}
+#csv{font-size:15px;color:var(--acc);font-weight:500;align-self:center}#cp-msg{font-size:14px;color:var(--ok)}
 .foot{margin-top:40px;font-size:13.5px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body><main>
 <h1>Reporte de indicadores por personal: la lógica coincide, pero 3 indicadores no aparecen cuando deberían</h1>
 <p class="lead">Se unieron el maestro de códigos (E020001–E020009) y la regla de cálculo de cada indicador, y se contrastaron con el código del reporte en ER y FF (respaldo de repositorios del 11-12-2026).</p>
-<nav class="nav scroll"><a href="#acordado">Definición acordada</a><a href="#tabla">Tabla unificada (actual)</a><a href="#armado">Cómo se arma</a><a href="#estados">Estados por reporte</a><a href="#hallazgos">Hallazgos</a><a href="#decisiones">Decisiones pendientes</a></nav>
+<nav class="nav scroll"><a href="#acordado">Definición acordada</a><a href="#backlog">Backlog</a><a href="#tabla">Tabla unificada (actual)</a><a href="#armado">Cómo se arma</a><a href="#estados">Estados por reporte</a><a href="#hallazgos">Hallazgos</a><a href="#decisiones">Decisiones</a></nav>
 
 <div class="bar"><button id="copiar" type="button">Copiar todas las notas</button><span id="modo">Conectando el almacén de notas…</span></div>
 <div class="nota" data-k="general" data-t="Comentario general"></div>
@@ -75,10 +79,12 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 </div>
 
 <h2 id="acordado">Definición acordada de los indicadores (15-12-2026)</h2>
-<p>Recoge las anotaciones registradas en este documento. Los cambios respecto del reporte actual van marcados.</p>
+<p>Recoge las anotaciones registradas en este documento (actualizada con el backlog). Los cambios respecto del reporte actual van marcados.</p>
 <div class="scroll"><table class="stack" id="tb"><thead><tr><th>Código</th><th>Indicador</th><th>ER</th><th>FF</th><th>Fecha inicio</th><th>Fecha fin</th><th>Cambio</th></tr></thead><tbody></tbody></table></div>
-<h3 style="margin:22px 0 8px;font-size:18px">Cambios a desarrollar</h3>
-<div class="scroll"><table class="stack" id="tc"><thead><tr><th>Capa</th><th>Cambio</th></tr></thead><tbody></tbody></table></div>
+<h3 id="backlog" style="margin:22px 0 8px;font-size:18px">Backlog para ClickUp</h3>
+<p>Cada tarea trae su título y su descripción con criterio de aceptación, listos para copiar y pegar.</p>
+<div class="bar"><button type="button" id="cp-tit">Copiar títulos (uno por línea)</button><button type="button" id="cp-all">Copiar backlog completo</button><a id="csv" href="backlog.csv" download hidden>Descargar CSV para importar</a><span id="cp-msg" aria-live="polite"></span></div>
+<div class="scroll"><table class="stack" id="bk"><thead><tr><th>#</th><th>Tarea</th><th>Tipo</th><th>Prioridad</th><th>Copiar</th></tr></thead><tbody></tbody></table></div>
 <h3 style="margin:22px 0 8px;font-size:18px">Puntos por confirmar</h3>
 <ol class="q" id="pc"></ol>
 <div class="nota" data-k="acordado" data-t="Notas sobre la definición acordada"></div>
@@ -109,15 +115,15 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 <h2 id="hallazgos">Hallazgos</h2>
 <div class="finds" id="f"></div>
 
-<h2 id="decisiones">Decisiones pendientes</h2>
+<h2 id="decisiones">Decisiones</h2>
 <ol class="q">
 <li><span class="tag t-ok">Resuelta</span> Con el nuevo E020011 (fin E030023). FF: ¿«Rendido - Liquidado» debe medirse hasta la <b>Reposición</b> (E030023), que es el estado en que termina la liquidación final de FF?</li>
 <li><span class="tag t-ok">Resuelta</span> Con E020009 (E030014) y el nuevo E020010 (E030013). ER con reembolso: ¿«Rendido - Liquidado» y «Pago de solicitud - liquidado» deben contar el estado <b>Reembolso</b> (E030013) como liquidado? ¿Se calcula también E020009 en ER?</li>
-<li>FF: ¿las rendiciones <b>Nuevo fondo</b> (sin solicitud) deben entrar al reporte, tomando caja, responsable y centro de beneficio desde la caja?</li>
-<li>¿«Rendido» debe contarse desde la creación de la rendición (que en ER ocurre al detectarse el pago) o desde el registro del primer comprobante?</li>
-<li>Fecha de pago: ¿se usa la fecha de pago en SAP (la que muestra la columna) o la fecha en que el portal registró el estado Pagada?</li>
-<li>¿La fecha de corte debe aplicarse también a «Pago de solicitud - liquidado»?</li>
-<li>¿Los textos del indicador deben salir del maestro (hoy están fijos en el código y difieren en tildes y espacios)?</li>
+<li><span class="tag t-obs">Por confirmar</span> Ver punto 5 de «Puntos por confirmar». FF: ¿las rendiciones <b>Nuevo fondo</b> (sin solicitud) deben entrar al reporte, tomando caja, responsable y centro de beneficio desde la caja?</li>
+<li><span class="tag t-ok">Resuelta</span> Se mantiene: desde la creación de la rendición, al detectarse el pago. ¿«Rendido» debe contarse desde la creación de la rendición (que en ER ocurre al detectarse el pago) o desde el registro del primer comprobante?</li>
+<li><span class="tag t-ok">Resuelta</span> Se usa la fecha en que se registró el estado Pagada. Fecha de pago: ¿se usa la fecha de pago en SAP (la que muestra la columna) o la fecha en que el portal registró el estado Pagada?</li>
+<li><span class="tag t-ok">Resuelta</span> No aplica: E020008 se da de baja. ¿La fecha de corte debe aplicarse también a «Pago de solicitud - liquidado»?</li>
+<li><span class="tag t-obs">Pendiente</span> Por revisar: deberían salir del maestro TE002 (tarea 9 del backlog). ¿Los textos del indicador deben salir del maestro (hoy están fijos en el código y difieren en tildes y espacios)?</li>
 </ol>
 <p class="foot">Fuente: <span class="code">report-indicadores-personal.service.ts</span>, <span class="code">report-indicadores-personal-ff.service.ts</span>, <span class="code">rendicion.service.ts</span>, <span class="code">solicitud-estado-sap.service.ts</span> y <span class="code">utils/constantes.ts</span> del API de Rendiciones. En QAS, la consulta de indicadores FF de la sociedad B100 (ejercicio 2026, corte 15-12-2026) devolvió 0 registros aun con rendiciones en Reposición y Reposición pagada.</p>
 </main>
@@ -176,32 +182,28 @@ const NEW='<span class="tag t-err">Nuevo</span> ',CH='<span class="tag t-obs">Ca
 const tb=[
 ['E020007','Envío a aprobación - Aprobado Solicitud',Y,N,'Envío a aprobación de la solicitud (E030002)','Aprobación de la solicitud (E030003)',SC],
 ['E020001','Envío a aprobación - Pagada solicitud',Y,N,'Envío a aprobación de la solicitud (E030002)','Pago de la solicitud (E030005)',SC],
-['E020002','Rendido - Plazo de solicitud',Y,N,'Creación de la rendición','Pago + plazo (TM022)',CH+'Días en <b style="color:var(--ok)">verde</b> si son 0 o positivos y en <b style="color:var(--acc)">rojo</b> si son negativos.'],
-['E020003','Rendido - Envío a Aprobación',Y,Y,'Creación de la rendición','Envío a aprobación de la rendición (E030008)',CH+'El conteo de días de atraso se detiene cuando el colaborador envía a aprobación.'],
+['E020002','Rendido - Plazo de solicitud',Y,N,'Envío a aprobación de la rendición (E030008)','Pago + plazo (TM022)',CH+'El conteo de días de atraso se detiene cuando el colaborador envía a aprobación (hoy se mide contra la creación de la rendición). Días en <b style="color:var(--ok)">verde</b> si son 0 o positivos y en <b style="color:var(--acc)">rojo</b> si son negativos.'],
+['E020003','Rendido - Envío a Aprobación',Y,Y,'Creación de la rendición','Envío a aprobación de la rendición (E030008)',SC],
 ['E020004','Rendido - Aprobado rendición',Y,Y,'Creación de la rendición','Aprobación de la rendición (E030009)',SC],
 ['E020005','Rendido - Recepción Contabilidad',Y,Y,'Creación de la rendición','Recepción por Contabilidad',CH+'Nuevo nombre (antes «Rendido - Recepción»).'],
 ['E020006','Rendido - Liquidado',Y,Y,'Creación de la rendición','Liquidado (E030012)',SC],
-['E020008','Pago de solicitud - liquidado',Y,N,'Pago de la solicitud (E030005)','Liquidado (E030012)',SC],
+['E020008','Pago de solicitud - liquidado',Y,N,'Pago de la solicitud (E030005)','Liquidado (E030012)','<span class="tag t-err">Baja</span> En el portal Rendido = Pago de solicitud: equivale a E020006.'],
 ['E020009','Rendido - Liquidado (Reembolso Pagado)',Y,N,'Creación de la rendición','Reembolso pagado (E030014)',CH+'Nuevo nombre (antes «Rendido - Reembolso (pago)»). Pasa a aplicar solo a ER; hoy se calcula solo en FF.'],
 ['E020010','Rendido - Liquidado (Reembolso pendiente)',Y,N,'Creación de la rendición','Liquidación final con reembolso pendiente (E030013)',NEW+'Solo ER.'],
 ['E020011','Rendido - Liquidado (Reposición pendiente)',N,Y,'Creación de la rendición','Liquidación final con reposición pendiente de pago (E030023)',NEW+'Solo FF.']
 ];
 document.querySelector('#tb tbody').innerHTML=tb.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i==0?'<code>'+c+'</code>':c)+'</td>').join('')+'</tr>').join('');
-const tc=[
-['Maestro de indicadores','Agregar E020010 «Rendido - Liquidado (Reembolso pendiente)» y E020011 «Rendido - Liquidado (Reposición pendiente)». Renombrar E020005 a «Rendido - Recepción Contabilidad» y E020009 a «Rendido - Liquidado (Reembolso Pagado)».'],
-['Maestro de estados','E030013 Reembolso pasa a ser exclusivo de ER. En FF el equivalente es E030023 Reposición.'],
-['API reporte ER','Calcular E020009 (fin E030014) y E020010 (fin E030013). Detener el conteo de atraso al envío a aprobación (ver punto 1 por confirmar).'],
-['API reporte FF','Dejar de calcular E020009. Calcular E020011 (fin E030023). Quitar E030013 de los estados que determinan la fecha de cierre del fondo.'],
-['Pantalla del reporte','Color de días de E020002: verde si ≥ 0, rojo si &lt; 0. Mostrar los nombres nuevos de E020005 y E020009 y los indicadores E020010 y E020011, también en el filtro Indicadores.']
-];
-document.querySelector('#tc tbody').innerHTML=tc.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td></tr>').join('');
-const pc=[
-'«Dejar de contar los días de atraso al enviar a aprobación»: ¿qué indicador cambia? Por ejemplo, ¿E020002 pasa a medir pago + plazo contra la fecha de envío a aprobación (E030008) en vez de contra la creación de la rendición?',
-'Con E020009 solo en ER, FF queda sin indicador de reposición pagada (E030021). ¿Se crea uno para FF?',
-'E020006 Rendido - Liquidado sigue sin aplicar en FF, porque la rendición FF no pasa por E030012. ¿Se retira de FF?',
-'E020008 Pago de solicitud - liquidado: en ER con reembolso, ¿debe tomar como fin E030013 o E030014?',
-'E030014 Reembolso pagado: ¿también queda exclusivo de ER? Hoy el reporte FF lo considera para la fecha de cierre del fondo.'
-];
+const bl=[["[Maestro] Actualizar maestro de indicadores TE002", "Maestro", "Alta", "Ajustar el maestro de indicadores del reporte de indicadores por personal (ER y FF).\n\n- Agregar E020010 «Rendido - Liquidado (Reembolso pendiente)» (solo ER).\n- Agregar E020011 «Rendido - Liquidado (Reposición pendiente)» (solo FF).\n- Renombrar E020005 «Rendido - Recepción» a «Rendido - Recepción Contabilidad».\n- Renombrar E020009 «Rendido - Reembolso (pago)» a «Rendido - Liquidado (Reembolso Pagado)».\n- Dar de baja E020008 «Pago de solicitud - liquidado».\n\nCriterio de aceptación: el filtro Indicadores de ambos reportes muestra los códigos y nombres nuevos y no muestra E020008."], ["[API ER] E020002 Rendido - Plazo de solicitud: dejar de contar al enviar a aprobación", "Backend", "Alta", "Hoy los días se calculan como (fecha de pago + plazo TM022) − fecha de creación de la rendición.\n\nCambio: el conteo de días de atraso se detiene cuando el colaborador envía la rendición a aprobación (E030008), porque ya rindió.\n\nCriterio de aceptación: una rendición enviada a aprobación muestra los días calculados contra su fecha de envío y el valor no cambia en consultas posteriores."], ["[API ER] Calcular E020009 Rendido - Liquidado (Reembolso Pagado)", "Backend", "Alta", "Hoy E020009 solo se calcula en FF.\n\nCambio: calcularlo solo en ER.\n- Fecha inicio: creación de la rendición.\n- Fecha fin: estado Reembolso pagado (E030014).\n\nCriterio de aceptación: una rendición ER con reembolso pagado muestra una fila E020009 con los días entre ambas fechas."], ["[API ER] Nuevo indicador E020010 Rendido - Liquidado (Reembolso pendiente)", "Backend", "Alta", "Nuevo indicador, solo ER.\n- Fecha inicio: creación de la rendición.\n- Fecha fin: liquidación final con reembolso pendiente (estado E030013 Reembolso).\n\nCriterio de aceptación: una rendición ER liquidada con reembolso muestra una fila E020010; si el reembolso ya se pagó, muestra además E020009."], ["[API ER] Dar de baja E020008 Pago de solicitud - liquidado", "Backend", "Normal", "En la lógica del portal Rendido = Pago de solicitud, por lo que E020008 equivale a E020006 «Rendido - Liquidado».\n\nCambio: dejar de calcular E020008 en el reporte ER.\n\nCriterio de aceptación: el reporte ER no genera filas E020008."], ["[API FF] Quitar E020009 y agregar E020011 Rendido - Liquidado (Reposición pendiente)", "Backend", "Alta", "- Dejar de calcular E020009 en FF (pasa a ser solo ER).\n- Nuevo indicador E020011, solo FF. Fecha inicio: creación de la rendición. Fecha fin: liquidación final con reposición pendiente de pago (estado E030023 Reposición).\n\nCriterio de aceptación: una rendición FF liquidada (en Reposición o Reposición pagada) muestra una fila E020011 y ninguna E020009."], ["[API FF] E030013 Reembolso exclusivo de ER", "Backend", "Normal", "E030013 Reembolso es un estado exclusivo de ER. En FF el equivalente es E030023 Reposición.\n\nCambio: quitar E030013 de los estados que el reporte FF usa para la fecha de cierre del fondo.\n\nCriterio de aceptación: el reporte FF no considera E030013 en ningún cálculo."], ["[Front] Color de días en E020002 Rendido - Plazo de solicitud", "Frontend", "Normal", "Mostrar los días del indicador E020002 en verde cuando son 0 o positivos y en rojo cuando son negativos.\n\nCriterio de aceptación: en el reporte de indicadores por personal ER, las filas E020002 con días ≥ 0 se ven en verde y las negativas en rojo."], ["[Revisión] Textos de indicadores desde el maestro TE002", "Análisis", "Normal", "Hoy los textos de cada indicador están fijos en el código del API y difieren del maestro (tildes y espacios).\n\nPendiente de revisar: que el reporte tome los nombres del maestro de indicadores TE002, para que los cambios de nombre no requieran desarrollo.\n\nCriterio de aceptación: definir si se implementa; si se implementa, el reporte muestra los nombres tal como están en TE002."], ["[Funcional] Definiciones pendientes del reporte de indicadores", "Análisis", "Normal", "Puntos por confirmar antes de cerrar el desarrollo:\n1. E020002: mientras la rendición no se envíe a aprobación, ¿contra qué fecha se cuentan los días (fecha de corte o fecha de consulta)?\n2. FF queda sin indicador de reposición pagada (E030021) al pasar E020009 a ER. ¿Se crea uno para FF?\n3. E020006 Rendido - Liquidado nunca aplica en FF (la rendición FF no pasa por E030012). ¿Se retira de FF?\n4. E030014 Reembolso pagado: ¿también queda exclusivo de ER? Hoy el reporte FF lo usa para la fecha de cierre del fondo.\n5. Rendiciones FF creadas con el botón «Nuevo fondo» (sin solicitud): hoy no aparecen en el reporte FF. Confirmar si es correcto."]];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+document.querySelector('#bk tbody').innerHTML=bl.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(r[0])+'</b><details class="bk-d"><summary>Ver descripción</summary><pre>'+esc(r[3])+'</pre></details></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><div class="cb"><button type="button" data-c="t" data-i="'+i+'">Título</button><button type="button" data-c="d" data-i="'+i+'">Descripción</button></div></td></tr>').join('');
+const msg=document.getElementById('cp-msg');
+const copy=async(txt,btn,ok)=>{try{await navigator.clipboard.writeText(txt);msg.textContent=ok;if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){msg.textContent='No se pudo copiar: selecciona el texto y usa Cmd+C.'}setTimeout(()=>msg.textContent='',3000)};
+document.getElementById('bk').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const r=bl[+b.dataset.i];copy(b.dataset.c==='t'?r[0]:r[3],b,b.dataset.c==='t'?'Título copiado':'Descripción copiada')});
+document.getElementById('cp-tit').addEventListener('click',e=>copy(bl.map(r=>r[0]).join('\n'),e.target,'Títulos copiados: pégalos en «+ Tarea» de ClickUp para crear una tarea por línea'));
+document.getElementById('cp-all').addEventListener('click',e=>copy(bl.map((r,i)=>(i+1)+'. '+r[0]+'\nTipo: '+r[1]+' · Prioridad: '+r[2]+'\n'+r[3]).join('\n\n'),e.target,'Backlog copiado'));
+if(!(window.claude&&window.claude.use))document.getElementById('csv').hidden=false;
+
+const pc=["E020002: mientras la rendición no se envíe a aprobación, ¿contra qué fecha se cuentan los días (fecha de corte o fecha de consulta)?", "FF queda sin indicador de reposición pagada (E030021) al pasar E020009 a ER. ¿Se crea uno para FF?", "E020006 Rendido - Liquidado nunca aplica en FF (la rendición FF no pasa por E030012). ¿Se retira de FF?", "E030014 Reembolso pagado: ¿también queda exclusivo de ER? Hoy el reporte FF lo usa para la fecha de cierre del fondo.", "Rendiciones FF creadas con el botón «Nuevo fondo» (sin solicitud): hoy no aparecen en el reporte FF. Confirmar si es correcto."];
 document.getElementById('pc').innerHTML=pc.map(x=>'<li>'+x+'</li>').join('');
 document.getElementById('n-ind').innerHTML=rows.map(r=>'<div class="ncard"><div class="nota" data-k="ind-'+r[0]+'" data-t="'+r[0]+' · '+r[1]+'"></div></div>').join('');
 document.querySelectorAll('#f .find').forEach((el,i)=>{const d=document.createElement('div');d.className='nota';d.dataset.k='hal-'+(i+1);d.dataset.t='Notas del hallazgo '+(i+1);el.appendChild(d)});
