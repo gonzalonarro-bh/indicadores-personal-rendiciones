@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indicadores por personal: lógica validada</title>
-<meta name="claude:search" content="Validación de la lógica del reporte de indicadores por personal del Portal de Rendiciones (Entregas a Rendir y Fondo Fijo). Une el maestro de códigos de indicadores con la regla de cálculo de cada uno y la contrasta con el código fuente. Tabla única por indicador, estados del maestro TE003 usados por el reporte, hallazgos con evidencia y decisiones pendientes.">
+<meta name="claude:search" content="Validación de la lógica del reporte de indicadores por personal del Portal de Rendiciones (Entregas a Rendir y Fondo Fijo). Une el maestro de códigos de indicadores con la regla de cálculo de cada uno y la contrasta con el código fuente. Tabla única por indicador, estados del maestro TE003 usados por el reporte, hallazgos con evidencia, decisiones pendientes y cuadros de notas por sección.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#151412,#ece8e2);--mute:light-dark(#5d5850,#a9a297);--line:light-dark(#d3cec6,#3a3530);--acc:#c8371e;--ok:light-dark(#2f6b3a,#7fc28b);--warn:light-dark(#9a5b00,#f0b45a)}
@@ -40,6 +40,23 @@ td code,.code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .step{background:var(--panel);border-radius:6px;padding:14px 16px;font-size:15px}
 .step b{display:block;margin-bottom:4px}
 ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
+.nota{margin-top:10px}
+.nota summary{cursor:pointer;font-size:14px;color:var(--mute);list-style:none;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.nota summary::-webkit-details-marker{display:none}
+.nota summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--line);border-radius:4px;font-size:14px}
+.nota[open] summary::before{content:"–"}
+.nota.has summary{color:var(--acc);font-weight:500}
+.nota textarea{display:block;width:100%;min-height:84px;margin-top:6px;padding:10px 12px;font:16px/1.45 inherit;font-family:inherit;color:var(--ink);background:light-dark(#fbfaf8,#1a1816);border:1px solid var(--line);border-radius:6px;resize:vertical}
+.nota textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.nota small{display:block;font-size:13px;color:var(--mute);margin-top:4px;min-height:1.2em}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin-top:14px}
+.ncard{background:var(--panel);border-radius:6px;padding:10px 14px}
+.ncard .nota{margin-top:0}
+.find .nota,.q .nota{grid-column:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border-radius:6px;padding:12px 16px;margin:18px 0}
+.bar button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:var(--acc);color:#fff;cursor:pointer}
+.bar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#modo{font-size:14px;color:var(--mute)}
 .foot{margin-top:40px;font-size:13.5px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
@@ -48,6 +65,8 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 <p class="lead">Se unieron el maestro de códigos (E020001–E020009) y la regla de cálculo de cada indicador, y se contrastaron con el código del reporte en ER y FF (respaldo de repositorios del 11-12-2026).</p>
 <nav class="nav scroll"><a href="#tabla">Tabla unificada</a><a href="#armado">Cómo se arma</a><a href="#estados">Estados por reporte</a><a href="#hallazgos">Hallazgos</a><a href="#decisiones">Decisiones pendientes</a></nav>
 
+<div class="bar"><button id="copiar" type="button">Copiar todas las notas</button><span id="modo">Conectando el almacén de notas…</span></div>
+<div class="nota" data-k="general" data-t="Comentario general"></div>
 <div class="kpis">
 <div class="kpi"><b>9</b><span>códigos en el maestro</span></div>
 <div class="kpi"><b>8 · 5</b><span>indicadores calculados en ER · FF</span></div>
@@ -59,6 +78,9 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 <p>Una fila del reporte por cada indicador cuyas dos fechas existan. Días = bloques completos de 24 h entre ambas fechas, en valor absoluto, salvo E020002 que conserva el signo.</p>
 <div class="scroll"><table class="stack" id="t"><thead><tr><th>Código</th><th>Valor en el maestro</th><th>ER</th><th>FF</th><th>Fecha inicio</th><th>Fecha fin</th><th>Validación</th></tr></thead><tbody></tbody></table></div>
 
+<div class="ngrid" id="n-ind"></div>
+<div class="nota" data-k="tabla" data-t="Notas sobre la tabla unificada"></div>
+
 <h2 id="armado">Cómo se arma el reporte</h2>
 <div class="steps">
 <div class="step"><b>1. Consulta base</b>Una fila por solicitud (ER o FF) y su rendición, con las fechas de cada estado tomadas del historial.</div>
@@ -67,10 +89,13 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 <div class="step"><b>4. Filtro Indicadores</b>Si se eligen indicadores, quedan solo esas filas. Luego se pagina.</div>
 </div>
 
+<div class="nota" data-k="armado" data-t="Notas sobre cómo se arma el reporte"></div>
+
 <h2 id="estados">Estados que usa el reporte, contra la matriz de estados</h2>
 <p>Estados del maestro TE003. «Cálculo» = entra en un indicador; «Fecha mostrada» = se muestra como columna de fecha; «Estado actual» = solo puede aparecer como estado vigente de la solicitud o la rendición. La última columna indica el ajuste a la matriz de estados por reporte.</p>
 <div class="scroll"><table class="stack" id="te"><thead><tr><th>Código</th><th>Estado</th><th>Entidad</th><th>Indicadores ER</th><th>Indicadores FF</th><th>Ajuste a la matriz</th></tr></thead><tbody></tbody></table></div>
 <p class="ev">Los códigos C000354 y C000356 que el reporte FF todavía consulta son del portal antiguo y no existen en TE003: nunca coinciden.</p>
+<div class="nota" data-k="estados" data-t="Notas sobre los estados por reporte"></div>
 
 <h2 id="hallazgos">Hallazgos</h2>
 <div class="finds" id="f"></div>
@@ -137,5 +162,62 @@ const f=[
 ['o','Ajustes menores','Fecha de corte solo se aplica a E020006. Ejercicio y corte filtran por fecha de creación de la solicitud (en FF, la Apertura). Días en bloques de 24 h: 23 horas cuentan 0. Los textos salen fijos del código, no del maestro.','report-indicadores-personal*.service.ts: applyFilters, diffDays, evaluateIndicators']
 ];
 document.getElementById('f').innerHTML=f.map((x,i)=>'<div class="find '+x[0]+'"><div class="n">'+(i+1)+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><p class="ev">Evidencia: '+x[3]+'</p></div>').join('');
+document.getElementById('n-ind').innerHTML=rows.map(r=>'<div class="ncard"><div class="nota" data-k="ind-'+r[0]+'" data-t="'+r[0]+' · '+r[1]+'"></div></div>').join('');
+document.querySelectorAll('#f .find').forEach((el,i)=>{const d=document.createElement('div');d.className='nota';d.dataset.k='hal-'+(i+1);d.dataset.t='Notas del hallazgo '+(i+1);el.appendChild(d)});
+document.querySelectorAll('ol.q li').forEach((el,i)=>{const d=document.createElement('div');d.className='nota';d.dataset.k='dec-'+(i+1);d.dataset.t='Notas de la decisión '+(i+1);el.appendChild(d)});
+const boxes={};
+document.querySelectorAll('div.nota').forEach(h=>{
+  const k=h.dataset.k,lab=h.dataset.t;
+  const det=document.createElement('details');det.className='nota';
+  const s=document.createElement('summary');s.textContent=lab;
+  const ta=document.createElement('textarea');ta.id='nota-'+k;ta.placeholder='Escribe aquí tus anotaciones…';ta.disabled=true;ta.setAttribute('aria-label',lab);
+  const st=document.createElement('small');
+  det.append(s,ta,st);h.replaceWith(det);
+  boxes[k]={det,ta,st,lab,val:''};
+});
+const modo=document.getElementById('modo');
+let db=null,local=false;
+const LS='notas-indicadores-personal';
+const lsRead=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}};
+const show=(k,v)=>{const b=boxes[k];if(!b)return;b.val=v||'';if(document.activeElement!==b.ta)b.ta.value=b.val;b.det.classList.toggle('has',!!b.val.trim());if(b.val.trim())b.det.open=true};
+const stamp=ms=>{const d=new Date(ms);return d.toLocaleDateString('es-PE')+' '+d.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})};
+const enable=()=>{for(const k in boxes)boxes[k].ta.disabled=false};
+const timers={};
+async function save(k){
+  const b=boxes[k];const v=b.ta.value;if(v===b.val)return;
+  b.st.textContent='Guardando…';
+  try{
+    if(local){const o=lsRead();o[k]={texto:v,actualizado:Date.now()};localStorage.setItem(LS,JSON.stringify(o))}
+    else{await db.doc('notas/'+k).set({k,seccion:b.lab,texto:v,actualizado:Date.now()})}
+    b.val=v;b.det.classList.toggle('has',!!v.trim());b.st.textContent='Guardado '+stamp(Date.now());
+  }catch(e){b.st.textContent='No se pudo guardar. Vuelve a intentarlo.'}
+}
+for(const k in boxes){const b=boxes[k];
+  b.ta.addEventListener('input',()=>{b.st.textContent='Sin guardar';clearTimeout(timers[k]);timers[k]=setTimeout(()=>save(k),800)});
+  b.ta.addEventListener('blur',()=>{clearTimeout(timers[k]);save(k)});
+}
+function useLocal(msg){
+  local=true;const o=lsRead();for(const k in o){show(k,o[k].texto);if(boxes[k])boxes[k].st.textContent='Guardado '+stamp(o[k].actualizado)}
+  enable();modo.textContent=msg;
+}
+if(!(window.claude&&window.claude.use)){useLocal('Las notas se guardan solo en este navegador.')}
+else{
+  const to=setTimeout(()=>{if(!db)useLocal('No se pudo conectar el almacén: las notas se guardan solo en este navegador.')},10000);
+  window.claude.use('db').then(x=>{
+    if(local)return;clearTimeout(to);
+    if(!x){useLocal('Inicia sesión para guardar las notas en el artifact; por ahora se guardan solo en este navegador.');return}
+    db=x;
+    db.collection('notas').onSnapshot(snap=>{
+      for(const d of snap.docs){const v=d.data();const k=v.k||d.id;show(k,v.texto);if(boxes[k]&&document.activeElement!==boxes[k].ta&&v.actualizado)boxes[k].st.textContent='Guardado '+stamp(v.actualizado)}
+      if(boxes.general.ta.disabled){enable();modo.textContent='Las notas se guardan en el artifact y las ve quien tenga acceso.'}
+    },()=>{if(boxes.general.ta.disabled){enable();modo.textContent='Error al leer las notas guardadas.'}});
+  }).catch(()=>{clearTimeout(to);if(!local)useLocal('No se pudo conectar el almacén: las notas se guardan solo en este navegador.')});
+}
+document.getElementById('copiar').addEventListener('click',async e=>{
+  const out=Object.values(boxes).filter(b=>b.ta.value.trim()).map(b=>'## '+b.lab+'\n'+b.ta.value.trim()).join('\n\n')||'(sin notas)';
+  try{await navigator.clipboard.writeText(out);e.target.textContent='Notas copiadas'}catch(err){e.target.textContent='No se pudo copiar'}
+  setTimeout(()=>e.target.textContent='Copiar todas las notas',2000);
+});
+
 }
 </script></body></html>
