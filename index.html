@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indicadores por personal: lógica validada</title>
-<meta name="claude:search" content="Validación de la lógica del reporte de indicadores por personal del Portal de Rendiciones (Entregas a Rendir y Fondo Fijo). Une el maestro de códigos de indicadores con la regla de cálculo de cada uno y la contrasta con el código fuente. Tabla única por indicador, estados del maestro TE003 usados por el reporte, hallazgos con evidencia, decisiones pendientes y cuadros de notas por sección.">
+<meta name="claude:search" content="Validación de la lógica del reporte de indicadores por personal del Portal de Rendiciones (Entregas a Rendir y Fondo Fijo). Une el maestro de códigos de indicadores con la regla de cálculo de cada uno y la contrasta con el código fuente. Tabla única por indicador, estados del maestro TE003 usados por el reporte, definición acordada, hallazgos con evidencia, decisiones pendientes y cuadros de notas por sección.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#151412,#ece8e2);--mute:light-dark(#5d5850,#a9a297);--line:light-dark(#d3cec6,#3a3530);--acc:#c8371e;--ok:light-dark(#2f6b3a,#7fc28b);--warn:light-dark(#9a5b00,#f0b45a)}
@@ -63,7 +63,7 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 <body><main>
 <h1>Reporte de indicadores por personal: la lógica coincide, pero 3 indicadores no aparecen cuando deberían</h1>
 <p class="lead">Se unieron el maestro de códigos (E020001–E020009) y la regla de cálculo de cada indicador, y se contrastaron con el código del reporte en ER y FF (respaldo de repositorios del 11-12-2026).</p>
-<nav class="nav scroll"><a href="#tabla">Tabla unificada</a><a href="#armado">Cómo se arma</a><a href="#estados">Estados por reporte</a><a href="#hallazgos">Hallazgos</a><a href="#decisiones">Decisiones pendientes</a></nav>
+<nav class="nav scroll"><a href="#acordado">Definición acordada</a><a href="#tabla">Tabla unificada (actual)</a><a href="#armado">Cómo se arma</a><a href="#estados">Estados por reporte</a><a href="#hallazgos">Hallazgos</a><a href="#decisiones">Decisiones pendientes</a></nav>
 
 <div class="bar"><button id="copiar" type="button">Copiar todas las notas</button><span id="modo">Conectando el almacén de notas…</span></div>
 <div class="nota" data-k="general" data-t="Comentario general"></div>
@@ -74,7 +74,16 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 <div class="kpi r"><b>3</b><span>hallazgos que ocultan filas</span></div>
 </div>
 
-<h2 id="tabla">Tabla unificada: maestro + regla de cálculo</h2>
+<h2 id="acordado">Definición acordada de los indicadores (15-12-2026)</h2>
+<p>Recoge las anotaciones registradas en este documento. Los cambios respecto del reporte actual van marcados.</p>
+<div class="scroll"><table class="stack" id="tb"><thead><tr><th>Código</th><th>Indicador</th><th>ER</th><th>FF</th><th>Fecha inicio</th><th>Fecha fin</th><th>Cambio</th></tr></thead><tbody></tbody></table></div>
+<h3 style="margin:22px 0 8px;font-size:18px">Cambios a desarrollar</h3>
+<div class="scroll"><table class="stack" id="tc"><thead><tr><th>Capa</th><th>Cambio</th></tr></thead><tbody></tbody></table></div>
+<h3 style="margin:22px 0 8px;font-size:18px">Puntos por confirmar</h3>
+<ol class="q" id="pc"></ol>
+<div class="nota" data-k="acordado" data-t="Notas sobre la definición acordada"></div>
+
+<h2 id="tabla">Tabla unificada: maestro + regla de cálculo (reporte actual)</h2>
 <p>Una fila del reporte por cada indicador cuyas dos fechas existan. Días = bloques completos de 24 h entre ambas fechas, en valor absoluto, salvo E020002 que conserva el signo.</p>
 <div class="scroll"><table class="stack" id="t"><thead><tr><th>Código</th><th>Valor en el maestro</th><th>ER</th><th>FF</th><th>Fecha inicio</th><th>Fecha fin</th><th>Validación</th></tr></thead><tbody></tbody></table></div>
 
@@ -102,8 +111,8 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 
 <h2 id="decisiones">Decisiones pendientes</h2>
 <ol class="q">
-<li>FF: ¿«Rendido - Liquidado» debe medirse hasta la <b>Reposición</b> (E030023), que es el estado en que termina la liquidación final de FF?</li>
-<li>ER con reembolso: ¿«Rendido - Liquidado» y «Pago de solicitud - liquidado» deben contar el estado <b>Reembolso</b> (E030013) como liquidado? ¿Se calcula también E020009 en ER?</li>
+<li><span class="tag t-ok">Resuelta</span> Con el nuevo E020011 (fin E030023). FF: ¿«Rendido - Liquidado» debe medirse hasta la <b>Reposición</b> (E030023), que es el estado en que termina la liquidación final de FF?</li>
+<li><span class="tag t-ok">Resuelta</span> Con E020009 (E030014) y el nuevo E020010 (E030013). ER con reembolso: ¿«Rendido - Liquidado» y «Pago de solicitud - liquidado» deben contar el estado <b>Reembolso</b> (E030013) como liquidado? ¿Se calcula también E020009 en ER?</li>
 <li>FF: ¿las rendiciones <b>Nuevo fondo</b> (sin solicitud) deben entrar al reporte, tomando caja, responsable y centro de beneficio desde la caja?</li>
 <li>¿«Rendido» debe contarse desde la creación de la rendición (que en ER ocurre al detectarse el pago) o desde el registro del primer comprobante?</li>
 <li>Fecha de pago: ¿se usa la fecha de pago en SAP (la que muestra la columna) o la fecha en que el portal registró el estado Pagada?</li>
@@ -162,9 +171,41 @@ const f=[
 ['o','Ajustes menores','Fecha de corte solo se aplica a E020006. Ejercicio y corte filtran por fecha de creación de la solicitud (en FF, la Apertura). Días en bloques de 24 h: 23 horas cuentan 0. Los textos salen fijos del código, no del maestro.','report-indicadores-personal*.service.ts: applyFilters, diffDays, evaluateIndicators']
 ];
 document.getElementById('f').innerHTML=f.map((x,i)=>'<div class="find '+x[0]+'"><div class="n">'+(i+1)+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><p class="ev">Evidencia: '+x[3]+'</p></div>').join('');
+
+const NEW='<span class="tag t-err">Nuevo</span> ',CH='<span class="tag t-obs">Cambia</span> ',SC='<span class="na">Sin cambio</span>';
+const tb=[
+['E020007','Envío a aprobación - Aprobado Solicitud',Y,N,'Envío a aprobación de la solicitud (E030002)','Aprobación de la solicitud (E030003)',SC],
+['E020001','Envío a aprobación - Pagada solicitud',Y,N,'Envío a aprobación de la solicitud (E030002)','Pago de la solicitud (E030005)',SC],
+['E020002','Rendido - Plazo de solicitud',Y,N,'Creación de la rendición','Pago + plazo (TM022)',CH+'Días en <b style="color:var(--ok)">verde</b> si son 0 o positivos y en <b style="color:var(--acc)">rojo</b> si son negativos.'],
+['E020003','Rendido - Envío a Aprobación',Y,Y,'Creación de la rendición','Envío a aprobación de la rendición (E030008)',CH+'El conteo de días de atraso se detiene cuando el colaborador envía a aprobación.'],
+['E020004','Rendido - Aprobado rendición',Y,Y,'Creación de la rendición','Aprobación de la rendición (E030009)',SC],
+['E020005','Rendido - Recepción Contabilidad',Y,Y,'Creación de la rendición','Recepción por Contabilidad',CH+'Nuevo nombre (antes «Rendido - Recepción»).'],
+['E020006','Rendido - Liquidado',Y,Y,'Creación de la rendición','Liquidado (E030012)',SC],
+['E020008','Pago de solicitud - liquidado',Y,N,'Pago de la solicitud (E030005)','Liquidado (E030012)',SC],
+['E020009','Rendido - Liquidado (Reembolso Pagado)',Y,N,'Creación de la rendición','Reembolso pagado (E030014)',CH+'Nuevo nombre (antes «Rendido - Reembolso (pago)»). Pasa a aplicar solo a ER; hoy se calcula solo en FF.'],
+['E020010','Rendido - Liquidado (Reembolso pendiente)',Y,N,'Creación de la rendición','Liquidación final con reembolso pendiente (E030013)',NEW+'Solo ER.'],
+['E020011','Rendido - Liquidado (Reposición pendiente)',N,Y,'Creación de la rendición','Liquidación final con reposición pendiente de pago (E030023)',NEW+'Solo FF.']
+];
+document.querySelector('#tb tbody').innerHTML=tb.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i==0?'<code>'+c+'</code>':c)+'</td>').join('')+'</tr>').join('');
+const tc=[
+['Maestro de indicadores','Agregar E020010 «Rendido - Liquidado (Reembolso pendiente)» y E020011 «Rendido - Liquidado (Reposición pendiente)». Renombrar E020005 a «Rendido - Recepción Contabilidad» y E020009 a «Rendido - Liquidado (Reembolso Pagado)».'],
+['Maestro de estados','E030013 Reembolso pasa a ser exclusivo de ER. En FF el equivalente es E030023 Reposición.'],
+['API reporte ER','Calcular E020009 (fin E030014) y E020010 (fin E030013). Detener el conteo de atraso al envío a aprobación (ver punto 1 por confirmar).'],
+['API reporte FF','Dejar de calcular E020009. Calcular E020011 (fin E030023). Quitar E030013 de los estados que determinan la fecha de cierre del fondo.'],
+['Pantalla del reporte','Color de días de E020002: verde si ≥ 0, rojo si &lt; 0. Mostrar los nombres nuevos de E020005 y E020009 y los indicadores E020010 y E020011, también en el filtro Indicadores.']
+];
+document.querySelector('#tc tbody').innerHTML=tc.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td></tr>').join('');
+const pc=[
+'«Dejar de contar los días de atraso al enviar a aprobación»: ¿qué indicador cambia? Por ejemplo, ¿E020002 pasa a medir pago + plazo contra la fecha de envío a aprobación (E030008) en vez de contra la creación de la rendición?',
+'Con E020009 solo en ER, FF queda sin indicador de reposición pagada (E030021). ¿Se crea uno para FF?',
+'E020006 Rendido - Liquidado sigue sin aplicar en FF, porque la rendición FF no pasa por E030012. ¿Se retira de FF?',
+'E020008 Pago de solicitud - liquidado: en ER con reembolso, ¿debe tomar como fin E030013 o E030014?',
+'E030014 Reembolso pagado: ¿también queda exclusivo de ER? Hoy el reporte FF lo considera para la fecha de cierre del fondo.'
+];
+document.getElementById('pc').innerHTML=pc.map(x=>'<li>'+x+'</li>').join('');
 document.getElementById('n-ind').innerHTML=rows.map(r=>'<div class="ncard"><div class="nota" data-k="ind-'+r[0]+'" data-t="'+r[0]+' · '+r[1]+'"></div></div>').join('');
 document.querySelectorAll('#f .find').forEach((el,i)=>{const d=document.createElement('div');d.className='nota';d.dataset.k='hal-'+(i+1);d.dataset.t='Notas del hallazgo '+(i+1);el.appendChild(d)});
-document.querySelectorAll('ol.q li').forEach((el,i)=>{const d=document.createElement('div');d.className='nota';d.dataset.k='dec-'+(i+1);d.dataset.t='Notas de la decisión '+(i+1);el.appendChild(d)});
+document.querySelectorAll('#decisiones + ol.q li').forEach((el,i)=>{const d=document.createElement('div');d.className='nota';d.dataset.k='dec-'+(i+1);d.dataset.t='Notas de la decisión '+(i+1);el.appendChild(d)});
 const boxes={};
 document.querySelectorAll('div.nota').forEach(h=>{
   const k=h.dataset.k,lab=h.dataset.t;
