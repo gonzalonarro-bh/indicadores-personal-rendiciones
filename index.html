@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indicadores por personal: lógica validada</title>
-<meta name="claude:search" content="Validación de la lógica del reporte de indicadores por personal del Portal de Rendiciones (Entregas a Rendir y Fondo Fijo). Une el maestro de códigos de indicadores con la regla de cálculo de cada uno y la contrasta con el código fuente. Tabla única por indicador, hallazgos con evidencia y decisiones pendientes.">
+<meta name="claude:search" content="Validación de la lógica del reporte de indicadores por personal del Portal de Rendiciones (Entregas a Rendir y Fondo Fijo). Une el maestro de códigos de indicadores con la regla de cálculo de cada uno y la contrasta con el código fuente. Tabla única por indicador, estados del maestro TE003 usados por el reporte, hallazgos con evidencia y decisiones pendientes.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#151412,#ece8e2);--mute:light-dark(#5d5850,#a9a297);--line:light-dark(#d3cec6,#3a3530);--acc:#c8371e;--ok:light-dark(#2f6b3a,#7fc28b);--warn:light-dark(#9a5b00,#f0b45a)}
@@ -46,7 +46,7 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 <body><main>
 <h1>Reporte de indicadores por personal: la lógica coincide, pero 3 indicadores no aparecen cuando deberían</h1>
 <p class="lead">Se unieron el maestro de códigos (E020001–E020009) y la regla de cálculo de cada indicador, y se contrastaron con el código del reporte en ER y FF (respaldo de repositorios del 11-12-2026).</p>
-<nav class="nav scroll"><a href="#tabla">Tabla unificada</a><a href="#armado">Cómo se arma</a><a href="#hallazgos">Hallazgos</a><a href="#decisiones">Decisiones pendientes</a></nav>
+<nav class="nav scroll"><a href="#tabla">Tabla unificada</a><a href="#armado">Cómo se arma</a><a href="#estados">Estados por reporte</a><a href="#hallazgos">Hallazgos</a><a href="#decisiones">Decisiones pendientes</a></nav>
 
 <div class="kpis">
 <div class="kpi"><b>9</b><span>códigos en el maestro</span></div>
@@ -66,6 +66,11 @@ ol.q{padding-left:22px}ol.q li{margin-bottom:8px;max-width:80ch}
 <div class="step"><b>3. Indicadores</b>Se evalúan los 8 (ER) o 5 (FF) indicadores; se genera una fila por cada uno que tenga sus dos fechas.</div>
 <div class="step"><b>4. Filtro Indicadores</b>Si se eligen indicadores, quedan solo esas filas. Luego se pagina.</div>
 </div>
+
+<h2 id="estados">Estados que usa el reporte, contra la matriz de estados</h2>
+<p>Estados del maestro TE003. «Cálculo» = entra en un indicador; «Fecha mostrada» = se muestra como columna de fecha; «Estado actual» = solo puede aparecer como estado vigente de la solicitud o la rendición. La última columna indica el ajuste a la matriz de estados por reporte.</p>
+<div class="scroll"><table class="stack" id="te"><thead><tr><th>Código</th><th>Estado</th><th>Entidad</th><th>Indicadores ER</th><th>Indicadores FF</th><th>Ajuste a la matriz</th></tr></thead><tbody></tbody></table></div>
+<p class="ev">Los códigos C000354 y C000356 que el reporte FF todavía consulta son del portal antiguo y no existen en TE003: nunca coinciden.</p>
 
 <h2 id="hallazgos">Hallazgos</h2>
 <div class="finds" id="f"></div>
@@ -97,6 +102,32 @@ const rows=[
 ['E020009','Rendido - Reembolso (pago)',N,Y,'Creación de la rendición','Reembolso pagado (E030014), Reposición pagada (E030021) o C000356',OK+' C000356 es un código del portal antiguo.']
 ];
 document.querySelector('#t tbody').innerHTML=rows.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i==0?'<code>'+c+'</code>':c)+'</td>').join('')+'</tr>').join('');
+const C='<span class="tag t-ok">Cálculo</span>',F='<span class="tag t-obs">Fecha mostrada</span>',A='<span class="na">Estado actual</span>',X='<span class="na">—</span>',NA='<span class="tag t-err">No asignado</span>';
+const te=[
+['E030001','Solicitud preliminar','Solicitud',A,A,'ER y FF: no entra en el cálculo, solo como estado actual'],
+['E030002','Solicitud pendiente de aprobar','Solicitud',C,F,'ER: correcto. FF: solo fecha mostrada, no calcula indicador'],
+['E030003','Solicitud aprobada','Solicitud',C,F,'ER: correcto. FF: solo fecha mostrada'],
+['E030004','Solicitud rechazada','Solicitud',A,A,'ER y FF: solo estado actual'],
+['E030005','Solicitud pagada','Solicitud',C,F,'ER: correcto. FF: solo fecha mostrada'],
+['E030019','Solicitud desbloqueada','Solicitud',A,A,'ER y FF: solo estado actual'],
+['E030012','Liquidado','Solicitud y rendición',C,C+' (nunca se asigna en FF)','ER: se lee en la rendición, no en la solicitud. FF: no aplica, la rendición termina en Reposición'],
+['E030018','Bloqueada','Solicitud y rendición',A,A,'ER y FF: solo estado actual'],
+['E030007','Rendido (Rendición preliminar)','Rendición',X,A,'FF: solo estado actual'],
+['E030008','Rendición pendiente de aprobación','Rendición',C,C,'ER: agregar, falta en la matriz'],
+['E030009','Rendición aprobada','Rendición',C,C,'ER: agregar, falta en la matriz (también arma la columna de aprobadores)'],
+['E030010','Rendición rechazada','Rendición',X,A,'FF: solo estado actual'],
+['E030011','Rendición recibida por contabilidad','Rendición',C,A,'ER: agregar, falta en la matriz. FF: la recepción sale del campo fecha de recepción de documentos'],
+['E030013','Reembolso','Rendición',X,F,'ER: sin uso (hallazgo 2). FF: activa la fecha de cierre del fondo'],
+['E030014','Reembolso pagado','Rendición',X,C,'ER: sin uso (hallazgo 2). FF: correcto, E020009'],
+['E030015','Parcial liquidado','Rendición',NA,NA,'Sin uso en el reporte'],
+['E030016','Bloqueado','Rendición',NA,NA,'Sin uso en el reporte'],
+['E030017','Devolución','Rendición',NA,NA,'Sin uso en el reporte'],
+['E030020','Pendiente de rendición','Rendición',X,A,'FF: solo estado actual'],
+['E030021','Reposición pagada','Rendición',X,C,'FF: correcto, E020009 y fecha de cierre del fondo'],
+['E030022','Rendición anulada','Rendición',X,A,'FF: solo estado actual'],
+['E030023','Reposición','Rendición',X,F,'FF: activa la fecha de cierre del fondo; no cuenta como liquidado (hallazgo 1)']
+];
+document.querySelector('#te tbody').innerHTML=te.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i==0?'<code>'+c+'</code>':c)+'</td>').join('')+'</tr>').join('');
 const f=[
 ['','FF: «Rendido - Liquidado» (E020006) nunca se genera','La liquidación final de FF deja la rendición en Reposición (E030023), no en Liquidado (E030012). El indicador busca E030012, así que en FF no hay fila de liquidado.','rendicion.service.ts: «FF pasa a Reposición; ER a Liquidado, o a Reembolso…»'],
 ['','ER con reembolso pierde E020006 y E020008','Si hubo reembolso, la liquidación final deja la rendición en Reembolso (E030013) y luego Reembolso pagado; nunca pasa por E030012. Los dos indicadores de liquidado no se generan, y E020009 (reembolso) solo se calcula en FF.','rendicion.service.ts: estado REEMBOLSO o LIQUIDADO según haya compensación de reembolso'],
